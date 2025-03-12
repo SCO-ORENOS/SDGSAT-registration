@@ -2,7 +2,12 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+
 from arosics import COREG_LOCAL
+
+# for histogram plot, clip radiance values for better visualization
+MIN_RAD = 0
+MAX_RAD = 1000
 
 
 def shift_scatterplot(coregister: COREG_LOCAL, out_path: str, p_type: str = "points"):
@@ -34,22 +39,20 @@ def plots(coregister: COREG_LOCAL, out_dir: str, metric_mode: bool = False):
         shift_scatterplot(coregister, out_dir / "absolute_shift_vectors.png", "vectors")
 
 
-def histogram_plot(target: np.ndarray, registered: np.ndarray, out_dir: str):
+def histogram_plot(target: np.ndarray, registered: np.ndarray, out_path: str):
     """Plot radiance histogramm before and after coregistration"""
 
-    # clip radiance values between 1 and 500 for better visualization
-    min_rad = 0
-    max_rad = 1000
-    target = np.clip(target, min_rad, max_rad)
-    registered = np.clip(registered, min_rad, max_rad)
+    # clip radiance values for better visualization
+    target = np.clip(target, MIN_RAD, MAX_RAD)
+    registered = np.clip(registered, MIN_RAD, MAX_RAD)
 
     plt.figure(figsize=(10, 6))
     plt.hist(
-        target.ravel(), bins=np.arange(min_rad, max_rad, 5), alpha=0.5, label="target"
+        target.ravel(), bins=np.arange(MIN_RAD, MAX_RAD, 5), alpha=0.5, label="target"
     )
     plt.hist(
         registered.ravel(),
-        bins=np.arange(min_rad, max_rad, 5),
+        bins=np.arange(MIN_RAD, MAX_RAD, 5),
         alpha=0.5,
         label="registered",
     )
@@ -59,5 +62,4 @@ def histogram_plot(target: np.ndarray, registered: np.ndarray, out_dir: str):
     plt.ylabel("Frequency")
     plt.yscale("log")
     plt.grid(True)
-    out_dir = Path(out_dir)
-    plt.savefig(out_dir / "radiance_histogram.png")
+    plt.savefig(out_path)

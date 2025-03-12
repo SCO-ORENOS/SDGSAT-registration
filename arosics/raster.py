@@ -4,7 +4,6 @@ import geopandas as gpd
 import numpy as np
 import rasterio
 from rasterio import features
-
 from utils import run_command
 
 
@@ -92,10 +91,12 @@ def read(
             zone_mask = ~zone_mask
 
         else:
+            zone_mask = None
             img = reader.read(bands)
 
         # W x H x C
-        img = np.transpose(img, [1, 2, 0])
+        if len(img.shape) > 2:
+            img = np.transpose(img, [1, 2, 0])
 
         transform = convert_to_gdal_transform(profile["transform"])
 

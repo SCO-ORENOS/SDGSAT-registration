@@ -26,11 +26,11 @@ def launch(config: dict):
 
     out_dir = Path(config["out_dir"])
 
-    for pan_target, rgb_p_target in zip(config["pan_targets"], config["rgb_p_targets"]):
+    for pan_target, rgb_target in zip(config["pan_targets"], config["rgb_targets"]):
         print(f"\nRegister {Path(pan_target).name}...")
 
         config["pan_target"] = pan_target
-        config["rgb_p_target"] = rgb_p_target
+        config["rgb_target"] = rgb_target
 
         config["out_dir"] = out_dir / Path(config["pan_target"]).parent.parent.name
 
@@ -39,11 +39,11 @@ def launch(config: dict):
             / f"{Path(config['pan_target']).stem}_REGISTERED.tif"
         )
 
-        # if config["rgb_p_target"]:
-        config["rgb_registered"] = (
-            Path(config["out_dir"])
-            / f"{Path(config['rgb_p_target']).stem}_REGISTERED.tif"
-        )
+        if config["rgb_target"]:
+            config["rgb_registered"] = (
+                Path(config["out_dir"])
+                / f"{Path(config['rgb_target']).stem}_REGISTERED.tif"
+            )
 
         # perform registration
         register(config)
@@ -51,7 +51,7 @@ def launch(config: dict):
         if config["metrics"]:
             # re-do registration to get shift metrics after image has been registered
             config["pan_target"] = config["pan_registered"]
-            config["pan_registered"], config["rgb_p_target"] = None, None
+            config["pan_registered"], config["rgb_target"] = None, None
 
             register(config, metric_mode=True, verbose=False)
 

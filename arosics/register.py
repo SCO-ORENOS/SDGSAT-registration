@@ -1,19 +1,30 @@
 from pathlib import Path
 
 from geoarray import GeoArray
+from osgeo import gdal
 from plot import histogram_plot, plots
 from raster import read, reproject
 from utils import shifts_to_shp
 
 from arosics import COREG_LOCAL, DESHIFTER
 
+# SDGSAT options
+PAN_BANDNAMES = ['HDR CALIBRATED' ]
+RGB_BANDNAMES = ['R', 'G', 'B']
+
+# warp options
+RESAMPLING_ALG = "nearest"
+
+# GDAL creation options
+COMPRESS = ["COMPRESS=LZW", "PREDICTOR=2"]
+FMT_OUT = "GTIFF"
 
 def register(config: dict, metric_mode: bool = False, verbose: bool = True):
     """Co-registration function"""
 
     # register also pansharpened RGB if needed
     register_rgb = False
-    if config["rgb_p_target"]:
+    if config["rgb_target"]:
         register_rgb = True
 
     # images need to be in same crs for registration
@@ -23,7 +34,7 @@ def register(config: dict, metric_mode: bool = False, verbose: bool = True):
         config["pan_ref"] = reproject(config["pan_ref"], config)
         config["pan_target"] = reproject(config["pan_target"], config)
         if register_rgb:
-            config["rgb_p_target"] = reproject(config["rgb_p_target"], config)
+            config["rgb_target"] = reproject(config["rgb_target"], config)
 
     if verbose:
         print("Read data")
@@ -34,8 +45,8 @@ def register(config: dict, metric_mode: bool = False, verbose: bool = True):
         config["pan_target"], config["band"], config["zone"]
     )
     if register_rgb:
-        rgb_p_target, _, rgb_p_target_transform, rgb_p_target_crs = read(
-            config["rgb_p_target"], config["band"], config["zone"]
+        rgb_target, _, rgb_target_transform, rgb_target_crs = read(
+            config["rgb_target"], [1, 2, 3], config["zone"]
         )
 
     # GeoArrays type are needed for COREG_LOCAL()
@@ -44,19 +55,22 @@ def register(config: dict, metric_mode: bool = False, verbose: bool = True):
         geotransform=pan_ref_transform,
         projection=pan_ref_crs,
         nodata=config["nodata"],
+        bandnames=PAN_BANDNAMES
     )
     pan_target_geoarray = GeoArray(
         pan_target,
         geotransform=pan_target_transform,
         projection=pan_target_crs,
         nodata=config["nodata"],
+        bandnames=PAN_BANDNAMES
     )
     if register_rgb:
-        rgb_p_target_geoarray = GeoArray(
-            rgb_p_target,
-            geotransform=rgb_p_target_transform,
-            projection=rgb_p_target_crs,
+        rgb_target_geoarray = GeoArray(
+            rgb_target,
+            geotransform=rgb_target_transform,
+            projection=rgb_target_crs,
             nodata=config["nodata"],
+            bandnames=RGB_BANDNAMES
         )
 
     # Use local coregistration method
@@ -71,29 +85,45 @@ def register(config: dict, metric_mode: bool = False, verbose: bool = True):
         r_b4match=config["band"],
         s_b4match=config["band"],
         tieP_filter_level=config["tieP_filter_level"],
-        resamp_alg_deshift="nearest",
-        resamp_alg_calc="nearest",
-        fmt_out="GTIFF",
+        resamp_alg_deshift=RESAMPLING_ALG,
+        resamp_alg_calc=RESAMPLING_ALG,
+        fmt_out=FMT_OUT,
         CPUs=config["cpus"],
         progress=config["progress"],
         nodata=(config["nodata"], config["nodata"]),
+        out_crea_options=COMPRESS,
         q=config["quiet"],
     )
 
-    # register
+    # warp
     if verbose:
-        print("Register...")
+        print("Warping...")
     coregister.correct_shifts()
 
     if register_rgb:
+        if config["pan_res"] != config["rgb_res"]:
+            # Update GCPs according to resolution ratio between PAN and RGB
+            res_ratio = config["pan_res"] / config["rgb_res"]
+            coregister.coreg_info["GCPList"] = [
+                gdal.GCP(
+                    gcp.GCPX,
+                    gcp.GCPY,
+                    0,
+                    gcp.GCPPixel * res_ratio,
+                    gcp.GCPLine * res_ratio,
+                )
+                for gcp in coregister.coreg_info["GCPList"]
+            ]
+
         # register pansharped rgb with same transformation computed with COREG_LOCAL()
         deshifter = DESHIFTER(
-            im2shift=rgb_p_target_geoarray,
+            im2shift=rgb_target_geoarray,
             coreg_results=coregister.coreg_info,
             align_grids=True,
-            match_gsd=True,
-            fmt_out="GTIFF",
-            resamp_alg="nearest",
+            match_gsd=False,
+            fmt_out=FMT_OUT,
+            resamp_alg=RESAMPLING_ALG,
+            out_crea_options=COMPRESS,
             path_out=str(config["rgb_registered"]),
             CPUs=config["cpus"],
             progress=config["progress"],
@@ -106,14 +136,26 @@ def register(config: dict, metric_mode: bool = False, verbose: bool = True):
 
     # plot target and registered to evaluate radiance differences caused by registration
     if not metric_mode:
-        registered, _, _, _ = read(
+        pan_registered, _, _, _ = read(
             config["pan_registered"], config["band"], config["zone"]
         )
         histogram_plot(
-            pan_target[:, :, config["band"] - 1],
-            registered[:, :, config["band"] - 1],
-            config["out_dir"],
+            pan_target,
+            pan_registered,
+            Path(config["out_dir"]) / "pan_radiance_histogram.png",
         )
+
+        if register_rgb:
+            rgb_registered, _, _, _ = read(
+                config["rgb_registered"],
+                [1, 2, 3],
+                config["zone"],
+            )
+            histogram_plot(
+                rgb_target,
+                rgb_registered,
+                Path(config["out_dir"]) / "rgb_radiance_histogram.png",
+            )
 
     if not metric_mode:
         # save shift points in shapefile

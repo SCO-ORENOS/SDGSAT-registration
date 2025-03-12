@@ -4,29 +4,35 @@
 pan_ref: /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20230925_E5.76_N44.72_202300403048_L4A_B/output_finaux/KX10_GIU_20230925_E5.76_N44.72_202300403048_L4A_B_REPROJECTED_PAN.tif
 
 # SDGSAT target image path (PAN)
-pan_targets: 
+pan_targets:
     - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20220306_E7.82_N46.48_202200100550_L4A_A/output_finaux/KX10_GIU_20220306_E7.82_N46.48_202200100550_L4A_A_REPROJECTED_PAN.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A/output_finaux/KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A_REPROJECTED_PAN.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A/output_finaux/KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A_REPROJECTED_PAN.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A/output_finaux/KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A_REPROJECTED_PAN.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B/output_finaux/KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B_REPROJECTED_PAN.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20241215_L4A_MERGED/KX10_GIU_20241215_E5.90_N46.99_202400134335_L4A_MERGED_PAN.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A/output_finaux/KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A_REPROJECTED_PAN.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A/output_finaux/KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A_REPROJECTED_PAN.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A/output_finaux/KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A_REPROJECTED_PAN.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B/output_finaux/KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B_REPROJECTED_PAN.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20241215_L4A_MERGED/KX10_GIU_20241215_E5.90_N46.99_202400134335_L4A_MERGED_PAN.tif
 
 # SDGSAT target image path (RGB pansharped)
 # must be in same order as pan_targets
-rgb_p_targets:
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20220306_E7.82_N46.48_202200100550_L4A_A/output_finaux/KX10_GIU_20220306_E7.82_N46.48_202200100550_L4A_A_REPROJECTED_PANSHARP.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A/output_finaux/KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A_REPROJECTED_PANSHARP.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A/output_finaux/KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A_REPROJECTED_PANSHARP.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A/output_finaux/KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A_REPROJECTED_PANSHARP.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B/output_finaux/KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B_REPROJECTED_PANSHARP.tif
-    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20241215_L4A_MERGED/KX10_GIU_20241215_E5.90_N46.99_202400134335_L4A_MERGED_PANSHARP.tif
+rgb_targets:
+    - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20220306_E7.82_N46.48_202200100550_L4A_A/output_finaux/KX10_GIU_20220306_E7.82_N46.48_202200100550_L4A_A_REPROJECTED_RGB.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A/output_finaux/KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A_REPROJECTED_PANSHARP.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A/output_finaux/KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A_REPROJECTED_PANSHARP.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A/output_finaux/KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A_REPROJECTED_PANSHARP.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B/output_finaux/KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B_REPROJECTED_PANSHARP.tif
+    # - /home/clhenry/work/latelescop/projects/ORENOS/radiometric-process/KX10_GIU_20241215_L4A_MERGED/KX10_GIU_20241215_E5.90_N46.99_202400134335_L4A_MERGED_PANSHARP.tif
 
 
 # Output directory
-out_dir: /home/clhenry/work/latelescop/projects/ORENOS/sdgsat-registration/arosics/prod
+out_dir: /home/clhenry/work/latelescop/projects/ORENOS/sdgsat-registration/arosics/test_code
 
 ## image parameters ##
+
+# SDGSAT pan resolution
+pan_res: 10
+
+# SDGSAT RGB resolution 
+rgb_res: 40
 
 # image band to consider for registration
 band: 1 # HDR
@@ -51,7 +57,7 @@ grid_res: 50
 # AROSICS window size (pixel)
 window_size: 100
 
-# AROSICS filter tie points used for shift correction in different levels 
+# AROSICS filter tie points used for shift correction in different levels
 tieP_filter_level: 1
 
 # number of CPU used

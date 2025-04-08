@@ -9,8 +9,8 @@ from utils import shifts_to_shp
 from arosics import COREG_LOCAL, DESHIFTER
 
 # SDGSAT options
-PAN_BANDNAMES = ['HDR CALIBRATED' ]
-RGB_BANDNAMES = ['R', 'G', 'B']
+PAN_BANDNAMES = ["HDR CALIBRATED"]
+RGB_BANDNAMES = ["R", "G", "B"]
 
 # warp options
 RESAMPLING_ALG = "nearest"
@@ -18,6 +18,7 @@ RESAMPLING_ALG = "nearest"
 # GDAL creation options
 COMPRESS = ["COMPRESS=LZW", "PREDICTOR=2"]
 FMT_OUT = "GTIFF"
+
 
 def register(config: dict, metric_mode: bool = False, verbose: bool = True):
     """Co-registration function"""
@@ -55,14 +56,14 @@ def register(config: dict, metric_mode: bool = False, verbose: bool = True):
         geotransform=pan_ref_transform,
         projection=pan_ref_crs,
         nodata=config["nodata"],
-        bandnames=PAN_BANDNAMES
+        bandnames=PAN_BANDNAMES,
     )
     pan_target_geoarray = GeoArray(
         pan_target,
         geotransform=pan_target_transform,
         projection=pan_target_crs,
         nodata=config["nodata"],
-        bandnames=PAN_BANDNAMES
+        bandnames=PAN_BANDNAMES,
     )
     if register_rgb:
         rgb_target_geoarray = GeoArray(
@@ -70,7 +71,7 @@ def register(config: dict, metric_mode: bool = False, verbose: bool = True):
             geotransform=rgb_target_transform,
             projection=rgb_target_crs,
             nodata=config["nodata"],
-            bandnames=RGB_BANDNAMES
+            bandnames=RGB_BANDNAMES,
         )
 
     # Use local coregistration method

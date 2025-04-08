@@ -26,11 +26,16 @@ def launch(config: dict):
 
     out_dir = Path(config["out_dir"])
 
-    for pan_target, rgb_target in zip(config["pan_targets"], config["rgb_targets"]):
+    for i, pan_target in enumerate(config["pan_targets"]):
         print(f"\nRegister {Path(pan_target).name}...")
 
         config["pan_target"] = pan_target
-        config["rgb_target"] = rgb_target
+
+        # handle case were there is no rgb targets
+        if config['rgb_targets']:
+            config['rgb_target'] = config['rgb_targets'][i]
+        else:
+            config['rgb_target'] = None
 
         config["out_dir"] = out_dir / Path(config["pan_target"]).parent.parent.name
 

@@ -35,5 +35,5 @@ def shifts_to_shp(coregister: COREG_LOCAL, out_dir: str):
     all_shifts.to_file(out_dir / "all_shifts.shp")
 
     # remove outliers detected by validation check
-    true_shifts = all_shifts[all_shifts["OUTLIER"] == True]
+    true_shifts = all_shifts[~all_shifts["OUTLIER"] == True]
     true_shifts.to_file(out_dir / "true_shifts.shp")

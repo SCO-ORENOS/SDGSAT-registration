@@ -54,7 +54,7 @@ def read(
     path: str,
     bands: list,
     zone: str = None,
-    zone_buffer: int = 1000,
+    zone_buffer: int = None,
     crs: int = 2154,
 ):
     """Read image in zone bounding box"""

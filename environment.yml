@@ -1,4 +1,4 @@
-name: arosics
+name: registration
 channels:
   - conda-forge
 dependencies:

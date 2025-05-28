@@ -1,0 +1,23 @@
+
+### Configuration for register.py
+
+# Where processed data will be saved
+project_dir:
+
+# SDGSAT products main directory
+images_dir:
+
+# SDGSAT reference product (must be subdirectorie of img_dir)
+ref_product:
+
+# SDGSAT target product (must be subdirectories of img_dir)
+target_products:
+    - KX10_GIU_20220306_E7.82_N46.48_202200100550_L4A_A
+    - KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A
+    - KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A
+    - KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A
+    - KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B
+    - KX10_GIU_20241215
+    - KX10_GIU_20250217_E7.55_N46.45_202500018474_L4A_A
+    - KX10_GIU_20250305
+    - KX10_GIU_20250326_E4.92_N46.50_202500032777_L4A_B

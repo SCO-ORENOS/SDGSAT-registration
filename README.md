@@ -25,7 +25,7 @@ flowchart LR
 Recalage des produits SDGSAT (PAN et RGB) listées dans la clé `target_products` du fichier config sur l'image PAN de référence spécifiée dans la clé `ref_product` à partir de la méthode AROSICS. Si nécessaire, des produits complémentaires comme les masques neiges sont également recalés.
 
 ### Masquage de la neige*
-Si spécifié dans la commande de lancement (`--masque snow` ou `-ms`), masquage des pixels enneigés (selon les masques neige fournis recalés) en valeur `NODATA` dans les produits SDGSAT recalés.
+Si spécifié dans la commande de lancement (`--mask_snow` ou `-ms`), masquage des pixels enneigés (selon les masques neige fournis recalés) en valeur `NODATA` dans les produits SDGSAT recalés.
 
 ### Pansharpening
 Création du produit SDGSAT PXS (image RGB à 10 m de résolution) à partir des produits recalés PAN et RGB.

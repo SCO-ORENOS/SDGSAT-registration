@@ -3,6 +3,8 @@ channels:
   - conda-forge
 dependencies:
   - python=3.12
-  - arosics[version='>=1.3.0']
+  #- arosics[version='>=1.3.0']
   - rasterio
   - geopandas
+  - pip:
+    - git+https://github.com/LaTeleScop/arosics.git@main

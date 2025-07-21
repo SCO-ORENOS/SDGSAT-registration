@@ -12,12 +12,13 @@
 
 import argparse
 import shutil
+import warnings
 from pathlib import Path
 
+import arosics
 import numpy as np
 import rasterio
 import yaml
-import arosics
 from osgeo import gdal
 from osgeo_utils.gdal_pansharpen import gdal_pansharpen
 from tqdm import tqdm
@@ -27,7 +28,7 @@ DEFAULT_CONFIG = Path(__file__).parent / "config.yml"
 ## AROSICS parameters
 GRID_RES = 50  # Grid resolution (in pixel)
 WINDOW_SIZE = 100  # Window size (in pixel)
-TIE_P_FILTER_LEVEL = 1  # Filter tie points used for shift correction
+TIE_P_FILTER_LEVEL = 3  # Filter tie points used for shift correction
 RESAMPLING_ALG = "nearest"  # Warp resample method
 CPUS = 20  # Number of CPUs
 
@@ -39,6 +40,15 @@ QUIET = True
 COMPRESS = ["COMPRESS=LZW", "PREDICTOR=2"]
 FMT_OUT = "GTIFF"
 NODATA = 0
+
+# Ignore this warning to not pollute log as it is a known issue with AROSICS
+# and does not impact the results (https://git.gfz-potsdam.de/danschef/arosics/-/issues/85)
+warnings.filterwarnings(
+    "ignore",
+    message="SSIM input array.*",
+    category=UserWarning,
+    module="arosics.CoReg",
+)
 
 
 def plots(coregister: arosics.COREG_LOCAL, out_dir: str, evaluate: bool = False):

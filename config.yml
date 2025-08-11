@@ -1,39 +1,35 @@
 
-### Configuration for register.py
+### Template configuration for register.py
+# /!\ Please do not update with local path /!\
 
 # Where processed data will be saved
-project_dir: /home/vijdz/Projets/orenos/data/geometrie/
+project_dir: /path/to/project_dir
+
+# Path to zone definition file
+zone: /path/to/zone_definition_file
+
+# Buffer in meters around the zone
+zone_buffer: 1000
 
 # SDGSAT products main directory
-images_dir: /home/vijdz/Projets/orenos/data/radiometrie/
+images_dir: /path/to/img_dir
 
 # SDGSAT reference product (must be subdirectorie of images_dir)
 ref_product: KX10_GIU_20230925_E5.76_N44.72_202300403048_L4A_B_GEOM_CORR
 
-# SDGSAT target product (must be subdirectories of img_dir)
+# SDGSAT target product (must be subdirectories of images_dir)
 target_products:
-    #- KX10_GIU_20220121_E3.90_N46.44_202200113979_L4A_B
-    #- KX10_GIU_20220122
-    #- KX10_GIU_20220122_E8.47_N45.90_202200114026_L4A_A
+    - KX10_GIU_20220121_E3.90_N46.44_202200113979_L4A_B
+    - KX10_GIU_20220122_E8.47_N45.90_202200114026_L4A_A
     - KX10_GIU_20220306_E7.82_N46.48_202200100550_L4A_A
     - KX10_GIU_20220322_E7.94_N45.22_202200104789_L4A_A
     - KX10_GIU_20230405_E7.09_N46.15_202300274736_L4A_A
-    - KX10_GIU_20230925_E5.76_N44.72_202300403048_L4A_B
     - KX10_GIU_20231001_E7.33_N46.81_202300406028_L4A_A
     - KX10_GIU_20231006_E5.97_N44.97_202300407305_L4A_B
-    #- KX10_GIU_20240129
-    #- KX10_GIU_20240129_E7.91_N47.60_202400009667_L4A_A
-    #- KX10_GIU_20240129_E8.83_N44.89_202400009665_L4A_A
-    #- KX10_GIU_20240306_E3.87_N46.25_202400027265_L4A_B
-    - KX10_GIU_20240307
-    #- KX10_GIU_20240307_E7.98_N47.11_202400027731_L4A_A
+    - KX10_GIU_20240129
+    - KX10_GIU_20240306_E3.87_N46.25_202400027265_L4A_B
+    - KX10_GIU_20240307_E7.98_N47.11_202400027731_L4A_A
     - KX10_GIU_20241215
-    # - KX10_GIU_20241215_E5.90_N46.99_202400134335_L4A_A
-    # - KX10_GIU_20241215_E5.90_N46.99_202400134335_L4A_B
-    # - KX10_GIU_20241215_E6.70_N44.56_202400134332_L4A_A
-    # - KX10_GIU_20241215_E6.70_N44.56_202400134332_L4A_B
     - KX10_GIU_20250217_E7.55_N46.45_202500018474_L4A_A
     - KX10_GIU_20250305
-    # - KX10_GIU_20250305_E6.79_N45.50_202500024641_L4A_A
-    # - KX10_GIU_20250305_E6.79_N45.50_202500024641_L4A_B
     - KX10_GIU_20250326_E4.92_N46.50_202500032777_L4A_B

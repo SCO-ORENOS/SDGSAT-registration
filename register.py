@@ -16,6 +16,7 @@ import warnings
 from pathlib import Path
 
 import arosics
+import geopandas as gpd
 import numpy as np
 import rasterio
 import yaml
@@ -87,8 +88,8 @@ def apply_shift(coregister: arosics.COREG_LOCAL, img_path: str, out_path: str):
     deshifter = arosics.DESHIFTER(
         im2shift=img_path,
         coreg_results=coregister.coreg_info,
-        align_grids=True,
-        match_gsd=False,
+        align_grids=False,  # True ?
+        match_gsd=False,  # False
         fmt_out=FMT_OUT,
         resamp_alg=RESAMPLING_ALG,
         out_crea_options=COMPRESS,
@@ -185,7 +186,7 @@ def register(ref: dict, target: dict, out_dir: str, evaluate: bool = False):
     else:
         register_rgb_snow_mask = None
 
-    # plot some metrics about registration
+    # Plot some metrics about registration
     plots(coregister, out_dir, evaluate)
 
     # Clean tmp directory
@@ -235,10 +236,32 @@ def pansharpen(rgb: str, pan: str, pxs_path: str) -> Path:
     compute_stats(pxs_path)
 
 
+def crop(image_path, zone_path, zone_buffer):
+    """Final crop with forced cutline."""
+
+    if zone_buffer:
+        zone_buffer_path = zone_path.parent / f"{zone_path.stem}_{zone_buffer}m.gpkg"
+        if not zone_buffer_path.exists():
+            zone = gpd.read_file(zone_path)
+            zone_buffered = zone.buffer(zone_buffer)
+            zone_buffered.to_file(zone_buffer_path, driver="GPKG")
+        zone_path = zone_buffer_path
+    gdal.Warp(
+        str(image_path),
+        str(image_path),
+        cutlineDSName=str(zone_path),
+        cropToCutline=True,
+        multithread=True,
+        creationOptions=COMPRESS,
+    )
+
+
 def batch_process(
     ref: dict,
     targets: dict,
     out_dir: str,
+    zone_path: str,
+    zone_buffer: int = 0,
     evaluate: bool = False,
     mask_snow: bool = False,
 ):
@@ -292,6 +315,50 @@ def batch_process(
         # Pansharpening
         pxs_path = product_out_dir / f"{product}_PXS_REGISTERED.tif"
         pansharpen(registered_rgb, registered_pan, pxs_path)
+
+        # Crop
+        if zone_path:
+            zone_path = Path(zone_path)
+            crop(registered_pan, zone_path, zone_buffer)
+            crop(registered_rgb, zone_path, zone_buffer)
+            crop(pxs_path, zone_path, zone_buffer)
+
+
+def posttreat_ref_product(config: dict, mask_snow: bool):
+    """Apply postreatments to ref product : mask snow -> pansharpen -> crop"""
+
+    # Copy ref products in outdir
+    ref_product_path = Path(
+        shutil.copytree(
+            Path(config["ref_product"]["pan"]).parent,
+            Path(config["project_dir"])
+            / Path(config["ref_product"]["pan"]).parent.name,
+            dirs_exist_ok=True,
+        )
+    )
+    ref_products = list(ref_product_path.glob("*.tif"))
+    ref_pan_path = [p for p in ref_products if "PAN" in p.name][0]
+    ref_rgb_path = [p for p in ref_products if "RGB" in p.name][0]
+    ref_pxs_path = str(ref_pan_path).replace("PAN", "PXS")
+
+    # Mask snow if needed
+    if mask_snow:
+        tmp_dir = ref_product_path / "tmp"
+        tmp_products = list(tmp_dir.glob("*.tif"))
+        ref_pan_snow_mask_path = [p for p in tmp_products if "PAN_SNOW" in p.name][0]
+        ref_rgb_snow_mask_path = [p for p in tmp_products if "PAN_SNOW" in p.name][0]
+        apply_snow_mask(ref_pan_path, ref_pan_snow_mask_path)
+        apply_snow_mask(ref_rgb_path, ref_rgb_snow_mask_path)
+
+    # Create ref pansharp image
+    pansharpen(ref_rgb_path, ref_pan_path, ref_pxs_path)
+
+    # Crop ref images
+    if config["zone"]:
+        zone_path = Path(config["zone"])
+        crop(ref_pan_path, zone_path, config["zone_buffer"])
+        crop(ref_rgb_path, zone_path, config["zone_buffer"])
+        crop(ref_pxs_path, zone_path, config["zone_buffer"])
 
 
 def read_config(config_path: str):
@@ -377,7 +444,7 @@ def read_config(config_path: str):
 
 
 def main(config_file: str, evaluate: bool, mask_snow: bool):
-    """Main process: register -> mask snow -> pansharp"""
+    """Main process: register -> mask snow -> pansharp -> crop"""
 
     config = read_config(config_file)
 
@@ -389,9 +456,13 @@ def main(config_file: str, evaluate: bool, mask_snow: bool):
         ref_product,
         target_products,
         out_dir,
+        zone_path=config["zone"],
+        zone_buffer=config.get("zone_buffer", 0),
         evaluate=evaluate,
         mask_snow=mask_snow,
     )
+
+    posttreat_ref_product(config, mask_snow)
 
 
 if __name__ == "__main__":

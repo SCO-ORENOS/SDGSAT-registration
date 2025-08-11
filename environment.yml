@@ -1,4 +1,4 @@
-name: registration
+name: sdgsat-registration
 channels:
   - conda-forge
 dependencies:

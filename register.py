@@ -102,19 +102,45 @@ def apply_shift(coregister: arosics.COREG_LOCAL, img_path: str, out_path: str):
     deshifter.correct_shifts()
 
 
+def convert_pan_gcps_to_rgb(pan_gcps: list, pan_path: str, rgb_path: str):
+    """
+    Convert GCP pixel/line positions from PAN to RGB using geotransforms.
+    """
+
+    def px_to_geo(col, row, gt):
+        """See https://gdal.org/en/stable/tutorials/geotransforms_tut.html"""
+        x = gt[0] + col * gt[1] + row * gt[2]
+        y = gt[3] + col * gt[4] + row * gt[5]
+        return x, y
+
+    def geo_to_px(x, y, gt):
+        """See https://gdal.org/en/stable/tutorials/geotransforms_tut.html"""
+        denom = gt[1] * gt[5] - gt[2] * gt[4]
+        col = (gt[5] * (x - gt[0]) - gt[2] * (y - gt[3])) / denom
+        row = (-gt[4] * (x - gt[0]) + gt[1] * (y - gt[3])) / denom
+        return col, row
+
+    pan_ds = gdal.Open(pan_path)
+    rgb_ds = gdal.Open(rgb_path)
+    gt_pan = pan_ds.GetGeoTransform()
+    gt_rgb = rgb_ds.GetGeoTransform()
+
+    # Convert each GCP from PAN pixel space -> map geo coords -> RGB pixel space
+    new_gcps = []
+    for gcp in pan_gcps:
+        x_map, y_map = px_to_geo(gcp.GCPPixel, gcp.GCPLine, gt_pan)
+        col_rgb, row_rgb = geo_to_px(x_map, y_map, gt_rgb)
+        new_gcps.append(gdal.GCP(gcp.GCPX, gcp.GCPY, 0, col_rgb, row_rgb))
+
+    return new_gcps
+
+
 def register(ref: dict, target: dict, out_dir: str, evaluate: bool = False):
     """Register target image on reference image using AROSICS local co-registration method"""
 
     if evaluate:
         out_dir = out_dir / "tmp"
         out_dir.mkdir(parents=True, exist_ok=True)
-
-    # Retrieve RGB and PAN image resolution
-    with rasterio.open(target["pan"]) as dataset:
-        pan_res, _ = dataset.res
-
-    with rasterio.open(target["rgb"]) as dataset:
-        rgb_res, _ = dataset.res
 
     # Use local coregistration method
     register_pan = str(out_dir / f"{Path(target['pan']).stem}_REGISTERED.tif")
@@ -153,20 +179,13 @@ def register(ref: dict, target: dict, out_dir: str, evaluate: bool = False):
     else:
         register_pan_snow_mask = None
 
-    # Update coregister according to resolution ratio
-    res_ratio = pan_res / rgb_res
+    # Update GCPs for RGB coregistration
     rgb_coregister = coregister
-    coregister.coreg_info["GCPList"] = [
-        gdal.GCP(
-            gcp.GCPX,
-            gcp.GCPY,
-            0,
-            gcp.GCPPixel * res_ratio,
-            gcp.GCPLine * res_ratio,
-        )
-        for gcp in coregister.coreg_info["GCPList"]
-    ]
+    rgb_coregister.coreg_info["GCPList"] = convert_pan_gcps_to_rgb(
+        coregister.coreg_info["GCPList"], target["pan"], target["rgb"]
+    )
 
+    # Apply transformation
     register_rgb = str(out_dir / f"{Path(target['rgb']).stem}_REGISTERED.tif")
     apply_shift(
         rgb_coregister,

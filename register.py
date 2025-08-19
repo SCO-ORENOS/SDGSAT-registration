@@ -166,44 +166,63 @@ def register(ref: dict, target: dict, out_dir: str, evaluate: bool = False):
     )
     coregister.correct_shifts()
 
-    # Apply co-registration to rgb image and snow masks if needed
-    if target["pan_snow_mask"]:
-        register_pan_snow_mask = str(
-            out_dir / f"{Path(target['pan_snow_mask']).stem}_REGISTERED.tif"
+    if not evaluate:
+        # Apply co-registration to rgb image, noise and snow masks (if needed)
+        register_pan_noise_mask = str(
+            out_dir / f"{Path(target['pan_noise_mask']).stem}_REGISTERED.tif"
         )
         apply_shift(
             coregister,
-            target["pan_snow_mask"],
-            out_path=register_pan_snow_mask,
+            target["pan_noise_mask"],
+            out_path=register_pan_noise_mask,
         )
-    else:
-        register_pan_snow_mask = None
 
-    # Update GCPs for RGB coregistration
-    rgb_coregister = coregister
-    rgb_coregister.coreg_info["GCPList"] = convert_pan_gcps_to_rgb(
-        coregister.coreg_info["GCPList"], target["pan"], target["rgb"]
-    )
+        if target["pan_snow_mask"]:
+            register_pan_snow_mask = str(
+                out_dir / f"{Path(target['pan_snow_mask']).stem}_REGISTERED.tif"
+            )
+            apply_shift(
+                coregister,
+                target["pan_snow_mask"],
+                out_path=register_pan_snow_mask,
+            )
+        else:
+            register_pan_snow_mask = None
 
-    # Apply transformation
-    register_rgb = str(out_dir / f"{Path(target['rgb']).stem}_REGISTERED.tif")
-    apply_shift(
-        rgb_coregister,
-        str(target["rgb"]),
-        out_path=register_rgb,
-    )
+        # Update GCPs for RGB coregistration
+        rgb_coregister = coregister
+        rgb_coregister.coreg_info["GCPList"] = convert_pan_gcps_to_rgb(
+            coregister.coreg_info["GCPList"], target["pan"], target["rgb"]
+        )
 
-    if target["rgb_snow_mask"]:
-        register_rgb_snow_mask = str(
-            out_dir / f"{Path(target['rgb_snow_mask']).stem}_REGISTERED.tif"
+        # Apply transformation
+        register_rgb = str(out_dir / f"{Path(target['rgb']).stem}_REGISTERED.tif")
+        apply_shift(
+            rgb_coregister,
+            str(target["rgb"]),
+            out_path=register_rgb,
+        )
+
+        register_rgb_noise_mask = str(
+            out_dir / f"{Path(target['rgb_noise_mask']).stem}_REGISTERED.tif"
         )
         apply_shift(
             rgb_coregister,
-            str(target["rgb_snow_mask"]),
-            out_path=register_rgb_snow_mask,
+            target["rgb_noise_mask"],
+            out_path=register_rgb_noise_mask,
         )
-    else:
-        register_rgb_snow_mask = None
+
+        if target["rgb_snow_mask"]:
+            register_rgb_snow_mask = str(
+                out_dir / f"{Path(target['rgb_snow_mask']).stem}_REGISTERED.tif"
+            )
+            apply_shift(
+                rgb_coregister,
+                str(target["rgb_snow_mask"]),
+                out_path=register_rgb_snow_mask,
+            )
+        else:
+            register_rgb_snow_mask = None
 
     # Plot some metrics about registration
     plots(coregister, out_dir, evaluate)
@@ -211,6 +230,7 @@ def register(ref: dict, target: dict, out_dir: str, evaluate: bool = False):
     # Clean tmp directory
     if evaluate:
         shutil.rmtree(str(out_dir))
+        register_rgb, register_pan_snow_mask, register_rgb_snow_mask = None, None, None
 
     return register_pan, register_rgb, register_pan_snow_mask, register_rgb_snow_mask
 
@@ -424,10 +444,10 @@ def read_config(config_path: str):
         str(path) for path in product_path.glob("*.tif") if "PAN" in path.name
     ][0]
 
-    # Retrieve snow mask paths if available
-    pan_mask_path = tmp_path / "PAN_SNOW_MASK.tif"
+    # Retrieve pan ref snow mask path if available
+    ref_pan_snow_mask_path = tmp_path / "PAN_SNOW_MASK.tif"
     ref_product["pan_snow_mask"] = (
-        str(pan_mask_path) if pan_mask_path.exists() else None
+        str(ref_pan_snow_mask_path) if ref_pan_snow_mask_path.exists() else None
     )
 
     # Init image paths from target products
@@ -445,15 +465,21 @@ def read_config(config_path: str):
             str(path) for path in product_path.glob("*.tif") if "RGB" in path.name
         ][0]
 
-        # Retrieve snow mask paths if available
-        rgb_mask_path = tmp_path / "RGB_SNOW_MASK.tif"
-        pan_mask_path = tmp_path / "PAN_SNOW_MASK.tif"
+        # Retrieve target noise mask paths
+        rgb_noise_mask_path = tmp_path / "RGB_NOISE_MASK.tif"
+        pan_noise_mask_path = tmp_path / "PAN_NOISE_MASK.tif"
+        target_products[product]["rgb_noise_mask"] = str(rgb_noise_mask_path)
+        target_products[product]["pan_noise_mask"] = str(pan_noise_mask_path)
+
+        # Retrieve target snow mask paths if available
+        rgb_snow_mask_path = tmp_path / "RGB_SNOW_MASK.tif"
+        pan_snow_mask_path = tmp_path / "PAN_SNOW_MASK.tif"
 
         target_products[product]["rgb_snow_mask"] = (
-            str(rgb_mask_path) if rgb_mask_path.exists() else None
+            str(rgb_snow_mask_path) if rgb_snow_mask_path.exists() else None
         )
         target_products[product]["pan_snow_mask"] = (
-            str(pan_mask_path) if pan_mask_path.exists() else None
+            str(pan_snow_mask_path) if pan_snow_mask_path.exists() else None
         )
 
     config["ref_product"] = ref_product

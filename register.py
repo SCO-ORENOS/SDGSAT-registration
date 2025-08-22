@@ -380,7 +380,7 @@ def batch_process(
             crop(registered_rgb_noise_mask, zone_path, zone_buffer)
             if registered_pan_snow_mask and registered_rgb_snow_mask:
                 crop(registered_pan_snow_mask, zone_path, zone_buffer)
-                crop(registered_pan_snow_mask, zone_path, zone_buffer)
+                crop(registered_rgb_snow_mask, zone_path, zone_buffer)
 
 
 def posttreat_ref_product(config: dict, mask_snow: bool):

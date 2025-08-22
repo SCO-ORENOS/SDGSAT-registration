@@ -230,9 +230,22 @@ def register(ref: dict, target: dict, out_dir: str, evaluate: bool = False):
     # Clean tmp directory
     if evaluate:
         shutil.rmtree(str(out_dir))
-        register_rgb, register_pan_snow_mask, register_rgb_snow_mask = None, None, None
+        (
+            register_rgb,
+            register_pan_noise_mask,
+            register_rgb_snow_mask,
+            register_pan_snow_mask,
+            register_rgb_snow_mask,
+        ) = None, None, None, None, None
 
-    return register_pan, register_rgb, register_pan_snow_mask, register_rgb_snow_mask
+    return (
+        register_pan,
+        register_rgb,
+        register_pan_noise_mask,
+        register_rgb_noise_mask,
+        register_pan_snow_mask,
+        register_rgb_snow_mask,
+    )
 
 
 def apply_snow_mask(img, mask):
@@ -330,6 +343,8 @@ def batch_process(
         (
             registered_pan,
             registered_rgb,
+            registered_pan_noise_mask,
+            registered_rgb_noise_mask,
             registered_pan_snow_mask,
             registered_rgb_snow_mask,
         ) = register(ref, target, product_out_dir)
@@ -361,6 +376,11 @@ def batch_process(
             crop(registered_pan, zone_path, zone_buffer)
             crop(registered_rgb, zone_path, zone_buffer)
             crop(pxs_path, zone_path, zone_buffer)
+            crop(registered_pan_noise_mask, zone_path, zone_buffer)
+            crop(registered_rgb_noise_mask, zone_path, zone_buffer)
+            if registered_pan_snow_mask and registered_rgb_snow_mask:
+                crop(registered_pan_snow_mask, zone_path, zone_buffer)
+                crop(registered_pan_snow_mask, zone_path, zone_buffer)
 
 
 def posttreat_ref_product(config: dict, mask_snow: bool):
@@ -379,15 +399,20 @@ def posttreat_ref_product(config: dict, mask_snow: bool):
     ref_pan_path = [p for p in ref_products if "PAN" in p.name][0]
     ref_rgb_path = [p for p in ref_products if "RGB" in p.name][0]
     ref_pxs_path = str(ref_pan_path).replace("PAN", "PXS")
+    tmp_dir = ref_product_path / "tmp"
+    tmp_products = list(tmp_dir.glob("*.tif"))
+    ref_pan_noise_mask_path = [p for p in tmp_products if "PAN_NOISE" in p.name][0]
+    ref_rgb_noise_mask_path = [p for p in tmp_products if "RGB_NOISE" in p.name][0]
 
     # Mask snow if needed
-    if mask_snow:
-        tmp_dir = ref_product_path / "tmp"
-        tmp_products = list(tmp_dir.glob("*.tif"))
-        ref_pan_snow_mask_path = [p for p in tmp_products if "PAN_SNOW" in p.name][0]
-        ref_rgb_snow_mask_path = [p for p in tmp_products if "PAN_SNOW" in p.name][0]
-        apply_snow_mask(ref_pan_path, ref_pan_snow_mask_path)
-        apply_snow_mask(ref_rgb_path, ref_rgb_snow_mask_path)
+    ref_pan_snow_mask_path = [p for p in tmp_products if "PAN_SNOW" in p.name]
+    ref_rgb_snow_mask_path = [p for p in tmp_products if "PAN_SNOW" in p.name]
+    if ref_pan_snow_mask_path and ref_rgb_snow_mask_path:
+        ref_pan_snow_mask_path = ref_pan_snow_mask_path[0]
+        ref_rgb_snow_mask_path = ref_rgb_snow_mask_path[0]
+        if mask_snow:
+            apply_snow_mask(ref_pan_path, ref_pan_snow_mask_path)
+            apply_snow_mask(ref_rgb_path, ref_rgb_snow_mask_path)
 
     # Create ref pansharp image
     pansharpen(ref_rgb_path, ref_pan_path, ref_pxs_path)
@@ -398,6 +423,11 @@ def posttreat_ref_product(config: dict, mask_snow: bool):
         crop(ref_pan_path, zone_path, config["zone_buffer"])
         crop(ref_rgb_path, zone_path, config["zone_buffer"])
         crop(ref_pxs_path, zone_path, config["zone_buffer"])
+        crop(ref_pan_noise_mask_path, zone_path, config["zone_buffer"])
+        crop(ref_rgb_noise_mask_path, zone_path, config["zone_buffer"])
+        if ref_pan_snow_mask_path and ref_rgb_snow_mask_path:
+            crop(ref_pan_snow_mask_path, zone_path, config["zone_buffer"])
+            crop(ref_rgb_snow_mask_path, zone_path, config["zone_buffer"])
 
 
 def read_config(config_path: str):

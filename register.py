@@ -406,7 +406,7 @@ def posttreat_ref_product(config: dict, mask_snow: bool):
 
     # Mask snow if needed
     ref_pan_snow_mask_path = [p for p in tmp_products if "PAN_SNOW" in p.name]
-    ref_rgb_snow_mask_path = [p for p in tmp_products if "PAN_SNOW" in p.name]
+    ref_rgb_snow_mask_path = [p for p in tmp_products if "RGB_SNOW" in p.name]
     if ref_pan_snow_mask_path and ref_rgb_snow_mask_path:
         ref_pan_snow_mask_path = ref_pan_snow_mask_path[0]
         ref_rgb_snow_mask_path = ref_rgb_snow_mask_path[0]

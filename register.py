@@ -233,7 +233,7 @@ def register(ref: dict, target: dict, out_dir: str, evaluate: bool = False):
         (
             register_rgb,
             register_pan_noise_mask,
-            register_rgb_snow_mask,
+            register_rgb_noise_mask,
             register_pan_snow_mask,
             register_rgb_snow_mask,
         ) = None, None, None, None, None
@@ -396,17 +396,22 @@ def posttreat_ref_product(config: dict, mask_snow: bool):
         )
     )
     ref_products = list(ref_product_path.glob("*.tif"))
+    tmp_dir = ref_product_path / "tmp"
+    tmp_products = list(tmp_dir.glob("*.tif"))
+    ref_products += tmp_products
     ref_pan_path = [p for p in ref_products if "PAN" in p.name][0]
     ref_rgb_path = [p for p in ref_products if "RGB" in p.name][0]
     ref_pxs_path = str(ref_pan_path).replace("PAN", "PXS")
-    tmp_dir = ref_product_path / "tmp"
-    tmp_products = list(tmp_dir.glob("*.tif"))
-    ref_pan_noise_mask_path = [p for p in tmp_products if "PAN_NOISE" in p.name][0]
-    ref_rgb_noise_mask_path = [p for p in tmp_products if "RGB_NOISE" in p.name][0]
+    ref_pan_noise_mask_path = [
+        p for p in ref_products if "PAN_NOISE_MASK.tif" in p.name
+    ][0]
+    ref_rgb_noise_mask_path = [
+        p for p in ref_products if "RGB_NOISE_MASK.tif" in p.name
+    ][0]
 
     # Mask snow if needed
-    ref_pan_snow_mask_path = [p for p in tmp_products if "PAN_SNOW" in p.name]
-    ref_rgb_snow_mask_path = [p for p in tmp_products if "RGB_SNOW" in p.name]
+    ref_pan_snow_mask_path = [p for p in ref_products if "PAN_SNOW_MASK.tif" in p.name]
+    ref_rgb_snow_mask_path = [p for p in ref_products if "RGB_SNOW_MASK.tif" in p.name]
     if ref_pan_snow_mask_path and ref_rgb_snow_mask_path:
         ref_pan_snow_mask_path = ref_pan_snow_mask_path[0]
         ref_rgb_snow_mask_path = ref_rgb_snow_mask_path[0]

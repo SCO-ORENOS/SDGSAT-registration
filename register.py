@@ -399,8 +399,12 @@ def posttreat_ref_product(config: dict, mask_snow: bool):
     tmp_dir = ref_product_path / "tmp"
     tmp_products = list(tmp_dir.glob("*.tif"))
     ref_products += tmp_products
-    ref_pan_path = [p for p in ref_products if "PAN" in p.name][0]
-    ref_rgb_path = [p for p in ref_products if "RGB" in p.name][0]
+    ref_pan_path = [
+        p for p in ref_products if "PAN" in p.name and "MASK" not in p.name
+    ][0]
+    ref_rgb_path = [
+        p for p in ref_products if "RGB" in p.name and "MASK" not in p.name
+    ][0]
     ref_pxs_path = str(ref_pan_path).replace("PAN", "PXS")
     ref_pan_noise_mask_path = [
         p for p in ref_products if "PAN_NOISE_MASK.tif" in p.name
@@ -476,7 +480,9 @@ def read_config(config_path: str):
 
     # Keep only pan as reference
     ref_product["pan"] = [
-        str(path) for path in product_path.glob("*.tif") if "PAN" in path.name
+        str(path)
+        for path in product_path.glob("*.tif")
+        if "PAN" in path.name and "MASK" not in path.name
     ][0]
 
     # Retrieve pan ref snow mask path if available
@@ -494,10 +500,14 @@ def read_config(config_path: str):
 
         # Retrieve pan and rgb paths
         target_products[product]["pan"] = [
-            str(path) for path in product_path.glob("*.tif") if "PAN" in path.name
+            str(path)
+            for path in product_path.glob("*.tif")
+            if "PAN" in path.name and "MASK" not in path.name
         ][0]
         target_products[product]["rgb"] = [
-            str(path) for path in product_path.glob("*.tif") if "RGB" in path.name
+            str(path)
+            for path in product_path.glob("*.tif")
+            if "RGB" in path.name and "MASK" not in path.name
         ][0]
 
         # Retrieve target noise mask paths
